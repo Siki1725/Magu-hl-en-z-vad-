@@ -3,8 +3,8 @@
  * Self-test kalibrace alkoholmetru.
  * Spuštění: node alkohol/self-test.js
  *
- * Ověří páry ze sheetu „NP Kalibrace 29.9.2026“ (C23 → % obj. na 4 desetinná
- * místa) a české zobrazení na 2 a 3 desetinná místa.
+ * Ověří páry ze sheetu „NP Kalibrace 30.11.2026“ (predikce je zlomek objemu,
+ * % obj. = zlomek × 100) a české zobrazení na 2 a 3 desetinná místa.
  */
 "use strict";
 
@@ -34,15 +34,20 @@ const {
   exceedsLegalLimit,
 } = sandbox.module.exports;
 
-/** raw → % obj. na 4 desetinná místa (logika buňky C24). */
+/** raw → predikce ze sheetu (zlomek objemu, logika buňky C24). */
 const PAIRS = [
-  [150, "0.0966"],
-  [181, "0.1334"],
-  [200, "0.1625"],
-  [250, "0.2733"],
-  [300, "0.4597"],
-  [400, "1.3007"],
-  [441, "1.9923"],
+  [140, 0.0013937346386996641],
+  [143, 0.001438767629904256],
+  [195, 0.002496742630762539],
+  [200, 0.002632639446109311],
+  [256, 0.0047663791786366734],
+  [259, 0.0049203857632972615],
+  [290, 0.00683452474089517],
+  [293, 0.007055355223254029],
+  [321, 0.009493306151387264],
+  [325, 0.009904477569147523],
+  [365, 0.015134651779910012],
+  [390, 0.019726973937553936],
 ];
 
 const failures = [];
@@ -62,23 +67,32 @@ console.log("");
 
 check(
   "popisek kalibrace",
-  CONFIG.label === "Kalibrace 29. 9. 2026",
+  CONFIG.label === "Kalibrace 30. 11. 2026",
   JSON.stringify(CONFIG.label)
 );
-check("a = 0,000203", formatConstant(CONFIG.a) === "0,000203", formatConstant(CONFIG.a));
-check("b = 0,0104", formatConstant(CONFIG.b) === "0,0104", formatConstant(CONFIG.b));
+check("a = 0,000316", formatConstant(CONFIG.a) === "0,000316", formatConstant(CONFIG.a));
+check("b = 0,0106", formatConstant(CONFIG.b) === "0,0106", formatConstant(CONFIG.b));
+check("rozsah 140–390", CONFIG.rawMin === 140 && CONFIG.rawMax === 390, CONFIG.rawMin + "–" + CONFIG.rawMax);
 
 for (const [raw, expected] of PAIRS) {
+  const fraction = alcoholPercent(raw) / 100;
   const percent = alcoholPercent(raw);
-  const got = percent.toFixed(4);
+  const pct4 = percent.toFixed(4);
   const d2 = formatCzechNumber(percent, 2);
   const d3 = formatCzechNumber(percent, 3);
   check(
-    raw + " → " + expected + " %   zobrazení " + d2 + " % obj. / " + d3 + " %",
-    got === expected,
-    "vyšlo " + got
+    raw + " → " + expected + "   " + pct4 + " %   zobrazení " + d2 + " % obj. / " + d3 + " %",
+    Math.abs(fraction - expected) <= 1e-15 && pct4 === (expected * 100).toFixed(4),
+    "vyšlo " + fraction
   );
 }
+
+const pct181 = alcoholPercent(181);
+check(
+  "181 → 0,2152 %   zobrazení 0,22 % obj.",
+  pct181.toFixed(4) === "0.2152" && formatCzechNumber(pct181, 2) === "0,22",
+  pct181.toFixed(4) + " / " + formatCzechNumber(pct181, 2)
+);
 
 check("čárka 181,0", parseRaw("181,0") === 181, String(parseRaw("181,0")));
 check("tečka 181.0", parseRaw("181.0") === 181, String(parseRaw("181.0")));
@@ -88,14 +102,15 @@ check(
 );
 check("prázdný vstup", parseRaw("") === null);
 check("nečíslo", parseRaw("abc") === null);
-check("181 pod rozsahem", isOutsideCalibration(181) === true);
-check("189 v rozsahu", isOutsideCalibration(189) === false);
-check("441 v rozsahu", isOutsideCalibration(441) === false);
-check("442 nad rozsahem", isOutsideCalibration(442) === true);
-check("150 pod rozsahem", isOutsideCalibration(150) === true);
-check("250 pod limitem 0,35 %", exceedsLegalLimit(alcoholPercent(250)) === false);
-check("300 nad limitem 0,35 %", exceedsLegalLimit(alcoholPercent(300)) === true);
+check("139 pod rozsahem", isOutsideCalibration(139) === true);
+check("140 v rozsahu", isOutsideCalibration(140) === false);
+check("181 v rozsahu", isOutsideCalibration(181) === false);
+check("390 v rozsahu", isOutsideCalibration(390) === false);
+check("391 nad rozsahem", isOutsideCalibration(391) === true);
 check("181 pod limitem 0,35 %", exceedsLegalLimit(alcoholPercent(181)) === false);
+check("226 pod limitem 0,35 %", exceedsLegalLimit(alcoholPercent(226)) === false);
+check("227 nad limitem 0,35 %", exceedsLegalLimit(alcoholPercent(227)) === true);
+check("390 nad limitem 0,35 %", exceedsLegalLimit(alcoholPercent(390)) === true);
 
 console.log("");
 if (failures.length) {

@@ -99,7 +99,7 @@ Když se hlášení nepodaří odeslat, třeba kvůli signálu, zůstane v tom t
 
 Založte druhý projekt a zopakujte kapitoly 1 až 5 se soubory ze složky `apps-script/alkohol`.
 
-Vzhled, texty i výpočet jsou stejné jako na současné stránce. Stejné jsou i konstanty kalibrace z 29. 9. 2026. Kalkulačka nic neukládá.
+Vzhled, texty i výpočet jsou stejné jako na současné stránce. Stejné jsou i konstanty kalibrace z 30. 11. 2026. Kalkulačka nic neukládá.
 
 ## 8. Pozdější úprava
 

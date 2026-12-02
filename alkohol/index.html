@@ -204,18 +204,18 @@ input:focus {
  * jen tento blok (hodnoty se opisují z rovnice trendline,
  * nejsou dopočítané z tabulky).
  *
- * Sheet: Mikolas Calibration, list „NP Kalibrace 29.9.2026“
+ * Sheet: Mikolas Calibration, list „NP Kalibrace 30.11.2026“
  *   C3 Coefficient → a
  *   C4 Exponent    → b
  *   C24 = a * EXP(raw * b)     … zlomek objemu
  *   % obj. = zlomek * 100
  * ============================================================ */
 const CONFIG = {
-  label: "Kalibrace 29. 9. 2026",
-  a: 0.000203,
-  b: 0.0104,
-  rawMin: 189, // nejnižší kalibrační bod, standard 0,10 %
-  rawMax: 441, // nejvyšší kalibrační bod, standard 2,00 %
+  label: "Kalibrace 30. 11. 2026",
+  a: 0.000316,
+  b: 0.0106,
+  rawMin: 140, // nejnižší kalibrační bod, standard 0,10 %
+  rawMax: 390, // nejvyšší kalibrační bod, standard 2,00 %
   limitPercent: 0.35, // limit MAGU pro nealkoholickou kombuchu
   limitNote: "Nad limitem 0,35 %",
 };
